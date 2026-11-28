@@ -45,7 +45,7 @@ Tap-to-wake dim mode keeps the console comfortable between rides. Auto-dim defau
 
 <p align="center"><sub>Actual app preview using synthetic sample data. No real ride or personal timestamp is shown.</sub></p>
 
-The app has no Internet permission, analytics, accounts or cloud upload. Summary dates are hidden by default, and nothing is posted or shared automatically.
+The app has no Internet permission, analytics, accounts or cloud upload. Summaries and Photo view show the ride's day, date and start time by default. Use **Hide date/time** on the summary or change it in Settings before sharing; an existing explicit hide preference is preserved. Nothing is posted or shared automatically.
 
 ## Compatibility and control limits
 

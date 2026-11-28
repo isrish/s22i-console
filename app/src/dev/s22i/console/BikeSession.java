@@ -746,8 +746,13 @@ public final class BikeSession {
         diagnosticRawFields.put(field, raw);
         if (field == 26) {
             lastGearProfile = response.isDone() ? response.payload() : null;
-            if (BikeControlPolicy.observedGearLevel(lastGearProfile, 24) == null) {
+            Integer level = BikeControlPolicy.observedGearLevel(lastGearProfile, gearLimit);
+            if (level == null) {
                 blockGearWrites("Resistance data is outside the supported resistance profiles.");
+            } else if (!gearWritesBlocked) {
+                String previous = gearMessage;
+                gearMessage = "Current resistance level " + level + " · range 1–" + gearLimit;
+                if (controlMessage.equals(previous)) controlMessage = gearMessage;
             }
         }
     }

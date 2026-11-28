@@ -2,7 +2,7 @@
 
 ## Start here
 
-Read `README.md`, `CONTRIBUTING.md`, `docs/PROTOCOL.md`, `app/AndroidManifest.xml`, then the files relevant to the change. This is a native Java Android app, not a web app or Gradle project. Package `dev.s22i.console`, version 0.9.0, minimum and target API 28; compilation uses SDK 34. Python scripts invoke the Android build tools directly.
+Read `README.md`, `CONTRIBUTING.md`, `docs/PROTOCOL.md`, `app/AndroidManifest.xml`, then the files relevant to the change. This is a native Java Android app, not a web app or Gradle project. Package `dev.s22i.console`, version 0.9.1, minimum and target API 28; compilation uses SDK 34. Python scripts invoke the Android build tools directly.
 
 The repository is the public source distribution. Never depend on excluded local inventories, logs, experiment notes or signing keys. Do not commit personal paths, network addresses, device serials, authentication material, actual ride records, screenshots of user activity or downloaded APKs. README artwork and screenshots of empty state or synthetic sample previews are permitted after visual and metadata review. Source files intentionally contain no explanatory comments; maintain architecture and protocol rationale in these documents. Retain all third-party legal notices.
 
@@ -55,7 +55,7 @@ Tests are pure Java and Python with synthetic inputs and no Android hardware dep
 
 The app has no Internet permission or network SDK. Keep backups disabled, service/internal activities unexported, USB callbacks scoped and validated, and external launch intents unable to initiate a connection. Production must reject `run-as`; do not install a debug build merely to bypass that boundary.
 
-Only explicitly opted-in debug builds record private diagnostics, with metadata/authentication payloads redacted. Never add raw packet or workout Logcat output. Settings hides summary timestamps by default; Photo view must honor it. Deletion is confirmed, idle-only and confined to a file allowlist; it must not delete recovery state. The process must not retain a deleted summary on screen.
+Only explicitly opted-in debug builds record private diagnostics, with metadata/authentication payloads redacted. Never add raw packet or workout Logcat output. Summaries show the recorded ride start date and time by default; preserve explicit hide preferences. Settings and the summary toolbar control the same preference, which Photo view and accessibility descriptions must honor. Never substitute the current time for the ride start time. Deletion is confirmed, idle-only and confined to a file allowlist; it must not delete recovery state. The process must not retain a deleted summary on screen.
 
 Ride distance integrates original accepted speed samples, not thinned graph points. Missing or stale samples must not invent movement. Keep the ride timeline, stopwatch and overlay consistent across activity transitions. Auto-dim applies to visible console/summary windows, skips active use and must not interrupt media playback in other apps. Leave End ride and tap-to-wake accessible.
 

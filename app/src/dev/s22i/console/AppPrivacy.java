@@ -14,7 +14,7 @@ public final class AppPrivacy {
         return debug(context) && context.getSharedPreferences("privacy", 0).getBoolean("diagnostics", false);
     }
     public static boolean showDate(Context context) {
-        return context.getSharedPreferences("privacy", 0).getBoolean("show_summary_date", false);
+        return context.getSharedPreferences("privacy", 0).getBoolean("show_summary_date", true);
     }
     public static void setShowDate(Context context, boolean show) {
         context.getSharedPreferences("privacy", 0).edit().putBoolean("show_summary_date", show).apply();

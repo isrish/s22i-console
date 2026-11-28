@@ -15,6 +15,7 @@ public final class RideSummaryActivity extends ConsoleActivity {
     private LinearLayout toolbar;
     private boolean photo;
     private SummaryView summaryView;
+    private Button dateButton;
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -38,7 +39,18 @@ public final class RideSummaryActivity extends ConsoleActivity {
             setPhoto(true); Toast.makeText(this, "Tap the screen to restore controls", Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(220, 60); spacing.leftMargin = 20;
-        toolbar.addView(clean, spacing); root.addView(toolbar, new LinearLayout.LayoutParams(-1, 80)); setContentView(root);
+        toolbar.addView(clean, spacing);
+        if (!summary.preview) {
+            dateButton = action("");
+            dateButton.setOnClickListener(view -> {
+                AppPrivacy.setShowDate(this, !AppPrivacy.showDate(this));
+                refreshDate();
+            });
+            LinearLayout.LayoutParams dateSpacing = new LinearLayout.LayoutParams(220, 60); dateSpacing.leftMargin = 20;
+            toolbar.addView(dateButton, dateSpacing);
+        }
+        root.addView(toolbar, new LinearLayout.LayoutParams(-1, 80)); setContentView(root);
+        refreshDate();
         if (saved != null && saved.getBoolean("photo")) setPhoto(true);
     }
     private Button action(String text) {
@@ -50,11 +62,22 @@ public final class RideSummaryActivity extends ConsoleActivity {
         getWindow().getDecorView().setSystemUiVisibility(value ? View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : View.SYSTEM_UI_FLAG_FULLSCREEN);
     }
+    private String rideDate() {
+        return !summary.preview && AppPrivacy.showDate(this) && summary.startedAt > 0
+                ? new SimpleDateFormat("EEE, MMM d, yyyy", Locale.getDefault()).format(new Date(summary.startedAt)) : "";
+    }
+    private String rideTime() {
+        return new SimpleDateFormat("h:mm a", Locale.getDefault()).format(new Date(summary.startedAt));
+    }
+    private void refreshDate() {
+        if (dateButton != null) dateButton.setText(AppPrivacy.showDate(this) ? "Hide date/time" : "Show date/time");
+        if (summaryView != null) { summaryView.updateDescription(); summaryView.invalidate(); }
+    }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putBoolean("photo", photo); }
     @Override protected void onResume() {
         super.onResume();
         if (summary != null && !summary.preview && !RideSummary.exists(this)) { finish(); return; }
-        if (summaryView != null) summaryView.invalidate();
+        if (summary != null) refreshDate();
     }
     @Override protected void onStart() { super.onStart(); RideService.summaryWindows++; RideService.refreshOverlay(); }
     @Override protected void onStop() { RideService.summaryWindows = Math.max(0, RideService.summaryWindows - 1); RideService.refreshOverlay(); super.onStop(); }
@@ -65,7 +88,11 @@ public final class RideSummaryActivity extends ConsoleActivity {
         private final int white = 0xfff3f6eb, muted = 0xffa9b7a8, lime = 0xffccff3f;
         SummaryView() {
             super(RideSummaryActivity.this);
+            updateDescription();
+        }
+        private void updateDescription() {
             setContentDescription((summary.preview ? "Sample ride preview. " : "Ride complete. ")
+                    + (rideDate().isEmpty() ? "" : "Started " + rideDate() + " at " + rideTime() + ". ")
                     + "Distance " + RideSummary.number(summary.distance, 2) + " kilometers. Duration "
                     + RideSummary.elapsed(summary.duration) + ". Average power " + RideSummary.number(summary.avgPower, 0)
                     + " watts. Average cadence " + RideSummary.number(summary.avgCadence, 0) + " rpm.");
@@ -96,9 +123,12 @@ public final class RideSummaryActivity extends ConsoleActivity {
             for (int i = 0; i < 5; i++) canvas.drawArc(1050 + i * 28, -240 + i * 28, 1850 + i * 28, 470 + i * 28, 80, 100, false, paint);
             paint.setStyle(Paint.Style.FILL);
             text(canvas, "S22i  /  RIDE RECAP", 92, 86, 18, lime, true);
-            String date = summary.preview ? "PREVIEW  •  SAMPLE DATA" : AppPrivacy.showDate(RideSummaryActivity.this) && summary.startedAt > 0
-                    ? new SimpleDateFormat("MMM d, yyyy  •  h:mm a", Locale.getDefault()).format(new Date(summary.startedAt)) : "YOUR LAST RIDE";
-            text(canvas, date, 1050, 86, 17, muted, false);
+            String date = summary.preview ? "PREVIEW  •  SAMPLE DATA" : rideDate().isEmpty() ? "YOUR LAST RIDE" : rideDate();
+            text(canvas, date, 1508 - measure(date, 17), 86, 17, muted, false);
+            if (!rideDate().isEmpty()) {
+                String started = "STARTED  " + rideTime();
+                text(canvas, started, 1508 - measure(started, 17), 112, 17, muted, false);
+            }
             text(canvas, summary.preview ? "Your ride, in focus." : "Ride complete.", 92, 159, 54, white, true);
             text(canvas, summary.preview ? "A preview of your post-ride keepsake." : "Time well spent. Every pedal stroke counts.", 94, 197, 21, muted, false);
             text(canvas, summary.completeDistance ? "ESTIMATED DISTANCE" : "RECORDED DISTANCE", 94, 253, 16, muted, true);
